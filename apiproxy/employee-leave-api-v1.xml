@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<APIProxy name="employee-leave-api-v1">
+    <DisplayName>Employee Leave API v1</DisplayName>
+    <Description>
+        API proxy for managing employee leave requests.
+    </Description>
+    <Policies>
+        <Policy>VAK-VerifyAPIKey</Policy>
+        <Policy>AM-RemoveAPIKey</Policy>
+        <Policy>SA-BackendProtection</Policy>
+        <Policy>Q-ApplicationQuota</Policy>
+        <Policy>AM-Unauthorized</Policy>
+        <Policy>AM-LeaveRequestNotFound</Policy>
+        <Policy>AM-BadGateway</Policy>
+        <Policy>AM-GatewayTimeout</Policy>
+        <Policy>JS-ValidateLeave</Policy>
+        <Policy>RF-CollectionMethod</Policy>
+        <Policy>RF-InvalidLeave</Policy>
+        <Policy>RF-ItemMethod</Policy>
+        <Policy>RF-UnknownRoute</Policy>
+    </Policies>
+    <ProxyEndpoints>
+        <ProxyEndpoint>default</ProxyEndpoint>
+    </ProxyEndpoints>
+    <TargetEndpoints>
+        <TargetEndpoint>default</TargetEndpoint>
+    </TargetEndpoints>
+    <Resources>
+        <Resource>jsc://validate-leave.js</Resource>
+    </Resources>
+</APIProxy>

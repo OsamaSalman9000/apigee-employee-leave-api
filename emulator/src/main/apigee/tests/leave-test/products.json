@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Employee-Leave-Product",
+    "displayName": "Employee Leave API Product",
+    "proxies": [
+      "employee-leave-api-v1"
+    ],
+    "apiResources": [
+      "/",
+      "/*"
+    ]
+  }
+]

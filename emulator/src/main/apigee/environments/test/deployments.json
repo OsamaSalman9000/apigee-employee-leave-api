@@ -1,0 +1,6 @@
+{
+  "proxies": [
+    "employee-leave-api-v1"
+  ],
+  "sharedflows": []
+}

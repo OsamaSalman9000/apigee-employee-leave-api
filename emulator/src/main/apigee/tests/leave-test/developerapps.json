@@ -1,0 +1,18 @@
+[
+  {
+    "attributes": [
+      {
+        "name": "applicationType",
+        "value": "HR-PORTAL"
+      }
+    ],
+    "developerEmail": "developer@example.com",
+    "name": "HR-Portal-App",
+    "displayName": "HR Portal App",
+    "callbackUrl": "",
+    "apiProducts": [
+      "Employee-Leave-Product"
+    ],
+    "expiryType": "never"
+  }
+]

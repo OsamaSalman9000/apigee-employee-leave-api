@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<SpikeArrest continueOnError="false"
+             enabled="true"
+             name="SA-BackendProtection">
+
+    <DisplayName>Backend Traffic Protection</DisplayName>
+
+    <Rate>10ps</Rate>
+
+    <UseEffectiveCount>true</UseEffectiveCount>
+
+</SpikeArrest>

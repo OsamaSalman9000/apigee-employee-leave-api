@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TargetEndpoint name="default">
+    <Description>Employee Leave Mock Backend</Description>
+    <FaultRules>
+        <FaultRule name="LeaveRequestNotFound">
+            <Step>
+                <Name>AM-LeaveRequestNotFound</Name>
+            </Step>
+            <Condition>
+                (response.status.code = 404)
+                and (request.verb = "GET")
+                and (proxy.pathsuffix JavaRegex "^/[1-9][0-9]*$")
+            </Condition>
+        </FaultRule>
+        <FaultRule name="GatewayTimeout">
+            <Step>
+                <Name>AM-GatewayTimeout</Name>
+            </Step>
+            <Condition>(error.status.code = 504) or (response.status.code = 504) or (fault.name = "GatewayTimeout")</Condition>
+        </FaultRule>
+        <FaultRule name="BadGateway">
+            <Step>
+                <Name>AM-BadGateway</Name>
+            </Step>
+            <Condition>(error.status.code &gt;= 500) or (response.status.code &gt;= 500)</Condition>
+        </FaultRule>
+    </FaultRules>
+    <PreFlow name="PreFlow">
+        <Request />
+        <Response />
+    </PreFlow>
+    <Flows />
+    <PostFlow name="PostFlow">
+        <Request />
+        <Response />
+    </PostFlow>
+    <HTTPTargetConnection>
+        <Properties>
+            <Property name="connect.timeout.millis">3000</Property>
+            <Property name="io.timeout.millis">10000</Property>
+        </Properties>
+        <URL>https://backend.example.invalid/api/v1/leaveRequests</URL>
+    </HTTPTargetConnection>
+</TargetEndpoint>

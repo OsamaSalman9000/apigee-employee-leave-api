@@ -1,0 +1,323 @@
+openapi: 3.0.3
+info:
+  title: Employee Leave API
+  version: 1.0.0
+  description: Local Apigee gateway for synthetic leave requests. Use x-api-key with a test app
+    consumer key. Unsupported routes can return ROUTE_NOT_FOUND. A malformed ID does not match the
+    item route.
+servers:
+- url: http://localhost:8998/v1
+  description: Local Apigee Emulator
+security:
+- ApiKeyAuth: []
+paths:
+  /leave-requests:
+    get:
+      tags:
+      - Leave requests
+      operationId: listLeaveRequests
+      summary: List leave requests
+      responses:
+        '200':
+          description: Leave requests, or an empty list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+    post:
+      tags:
+      - Leave requests
+      operationId: createLeaveRequest
+      summary: Submit a leave request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLeaveRequest'
+      responses:
+        '201':
+          description: Leave request created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+  /leave-requests/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^[1-9][0-9]*$
+        example: '1'
+    get:
+      tags:
+      - Leave requests
+      operationId: getLeaveRequest
+      summary: Find a leave request by ID
+      responses:
+        '200':
+          description: Matching leave request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    CreateLeaveRequest:
+      type: object
+      required:
+      - employeeId
+      - leaveType
+      - startDate
+      - endDate
+      properties:
+        employeeId:
+          type: string
+          pattern: ^EMP-[0-9]{4}$
+          example: EMP-1001
+        leaveType:
+          type: string
+          enum: &id001
+          - ANNUAL
+          - SICK
+          - UNPAID
+        startDate:
+          type: string
+          format: date
+          example: '2027-02-12'
+        endDate:
+          type: string
+          format: date
+          description: Must be on or after startDate.
+          example: '2027-02-14'
+        reason:
+          type: string
+          maxLength: 250
+          example: Family vacation
+      additionalProperties: false
+    LeaveRequest:
+      type: object
+      required:
+      - id
+      - employeeId
+      - leaveType
+      - startDate
+      - endDate
+      - status
+      - createdAt
+      properties:
+        id:
+          type: string
+          example: '1'
+          readOnly: true
+        employeeId:
+          type: string
+          pattern: ^EMP-[0-9]{4}$
+          example: EMP-1001
+        leaveType:
+          type: string
+          enum: *id001
+        startDate:
+          type: string
+          format: date
+          example: '2027-02-12'
+        endDate:
+          type: string
+          format: date
+          description: Must be on or after startDate.
+          example: '2027-02-14'
+        reason:
+          type: string
+          maxLength: 250
+          example: Family vacation
+        status:
+          type: string
+          example: PENDING
+          readOnly: true
+          description: Set to PENDING when submitted.
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: '2027-01-05T12:00:00Z'
+    ErrorResponse:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - correlationId
+          properties:
+            code:
+              type: string
+              example: UNAUTHORIZED
+            message:
+              type: string
+              example: A valid API key is required.
+            correlationId:
+              type: string
+              example: example-request-id
+  responses:
+    BadRequest:
+      description: The JSON body, content type or leave fields are invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INVALID_REQUEST
+              message: The JSON body, content type or leave fields are invalid.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+    Unauthorized:
+      description: A valid API key is required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: UNAUTHORIZED
+              message: A valid API key is required.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+    NotFound:
+      description: The requested leave request was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: LEAVE_REQUEST_NOT_FOUND
+              message: The requested leave request was not found.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+    MethodNotAllowed:
+      description: The HTTP method is not supported for this resource.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: METHOD_NOT_ALLOWED
+              message: The HTTP method is not supported for this resource.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+        Allow:
+          schema:
+            type: string
+          description: GET, POST for the collection or GET for a single request.
+    TooManyRequests:
+      description: Request limit exceeded. Please try again later.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: TOO_MANY_REQUESTS
+              message: Request limit exceeded. Please try again later.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+    BadGateway:
+      description: The leave service could not complete the request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: BAD_GATEWAY
+              message: The leave service could not complete the request.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string
+    GatewayTimeout:
+      description: The leave service did not respond in time.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: GATEWAY_TIMEOUT
+              message: The leave service did not respond in time.
+              correlationId: example-request-id
+      headers:
+        X-Correlation-ID:
+          description: Matches error.correlationId.
+          schema:
+            type: string

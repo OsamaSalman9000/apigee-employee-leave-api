@@ -1,0 +1,18 @@
+<AssignMessage name="AM-BadGateway" enabled="true" continueOnError="false">
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "BAD_GATEWAY",
+                "message": "The leave service could not complete the request.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>502</StatusCode>
+        <ReasonPhrase>Bad Gateway</ReasonPhrase>
+    </Set>
+</AssignMessage>

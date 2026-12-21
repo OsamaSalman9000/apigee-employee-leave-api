@@ -1,0 +1,20 @@
+<RaiseFault name="RF-UnknownRoute" enabled="true" continueOnError="false">
+    <FaultResponse>
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "ROUTE_NOT_FOUND",
+                "message": "The requested resource was not found.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>404</StatusCode>
+        <ReasonPhrase>Not Found</ReasonPhrase>
+    </Set>
+    </FaultResponse>
+</RaiseFault>

@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ProxyEndpoint name="default">
+    <Description>Employee Leave API Proxy Endpoint</Description>
+    <FaultRules>
+        <FaultRule name="InvalidAPIKey">
+            <Step>
+                <Name>AM-Unauthorized</Name>
+            </Step>
+            <Condition>
+                (fault.name = "FailedToResolveAPIKey")
+                or
+                (fault.name = "InvalidApiKey")
+            </Condition>
+        </FaultRule>
+        <FaultRule name="TrafficLimitExceeded">
+            <Step>
+                <Name>AM-TooManyRequests</Name>
+            </Step>
+            <Condition>
+                (fault.name = "QuotaViolation")
+                or
+                (fault.name = "SpikeArrestViolation")
+            </Condition>
+        </FaultRule>
+    </FaultRules>
+    <PreFlow name="PreFlow">
+        <Request>
+            <Step>
+                <Name>VAK-VerifyAPIKey</Name>
+            </Step>
+            <Step>
+                <Name>AM-RemoveAPIKey</Name>
+            </Step>
+            <Step>
+                <Name>SA-BackendProtection</Name>
+            </Step>
+            <Step>
+                <Name>Q-ApplicationQuota</Name>
+            </Step>
+        </Request>
+        <Response />
+    </PreFlow>
+    <Flows>
+        <Flow name="GetLeaveRequests">
+            <Description>Retrieve all leave requests</Description>
+            <Request />
+            <Response />
+            <Condition>
+                (proxy.pathsuffix JavaRegex "^/?$")
+                and (request.verb = "GET")
+            </Condition>
+        </Flow>
+        <Flow name="GetLeaveRequestById">
+            <Description>Retrieve a leave request by ID</Description>
+            <Request />
+            <Response />
+            <Condition>
+                (proxy.pathsuffix JavaRegex "^/[1-9][0-9]*$")
+                and (request.verb = "GET")
+            </Condition>
+        </Flow>
+        <Flow name="CreateLeaveRequest">
+            <Description>Submit a new leave request</Description>
+            <Request>
+                <Step>
+                    <Name>JS-ValidateLeave</Name>
+                </Step>
+                <Step>
+                    <Name>RF-InvalidLeave</Name>
+                    <Condition>(leave.validationError != null)</Condition>
+                </Step>
+            </Request>
+            <Response />
+            <Condition>
+                (proxy.pathsuffix JavaRegex "^/?$")
+                and (request.verb = "POST")
+            </Condition>
+        </Flow>
+        <Flow name="CollectionMethod">
+            <Request>
+                <Step>
+                    <Name>RF-CollectionMethod</Name>
+                </Step>
+            </Request>
+            <Response />
+            <Condition>(proxy.pathsuffix JavaRegex "^/?$")</Condition>
+        </Flow>
+        <Flow name="ItemMethod">
+            <Request>
+                <Step>
+                    <Name>RF-ItemMethod</Name>
+                </Step>
+            </Request>
+            <Response />
+            <Condition>(proxy.pathsuffix JavaRegex "^/[1-9][0-9]*$")</Condition>
+        </Flow>
+        <Flow name="UnknownRoute">
+            <Request>
+                <Step>
+                    <Name>RF-UnknownRoute</Name>
+                </Step>
+            </Request>
+            <Response />
+        </Flow>
+    </Flows>
+    <PostFlow name="PostFlow">
+        <Request />
+        <Response />
+    </PostFlow>
+    <HTTPProxyConnection>
+        <BasePath>/v1/leave-requests</BasePath>
+    </HTTPProxyConnection>
+    <RouteRule name="default">
+        <TargetEndpoint>default</TargetEndpoint>
+    </RouteRule>
+</ProxyEndpoint>

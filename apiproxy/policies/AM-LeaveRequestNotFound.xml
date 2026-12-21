@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage continueOnError="false"
+               enabled="true"
+               name="AM-LeaveRequestNotFound">
+
+    <DisplayName>Leave Request Not Found</DisplayName>
+
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "LEAVE_REQUEST_NOT_FOUND",
+                "message": "The requested leave request was not found.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+
+        <StatusCode>404</StatusCode>
+        <ReasonPhrase>Not Found</ReasonPhrase>
+    </Set>
+
+</AssignMessage>

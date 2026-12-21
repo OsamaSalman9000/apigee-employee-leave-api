@@ -1,0 +1,20 @@
+<RaiseFault name="RF-InvalidLeave" enabled="true" continueOnError="false">
+    <FaultResponse>
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "INVALID_REQUEST",
+                "message": "{leave.validationError}",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>400</StatusCode>
+        <ReasonPhrase>Bad Request</ReasonPhrase>
+    </Set>
+    </FaultResponse>
+</RaiseFault>

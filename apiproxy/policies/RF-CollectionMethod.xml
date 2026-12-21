@@ -1,0 +1,21 @@
+<RaiseFault name="RF-CollectionMethod" enabled="true" continueOnError="false">
+    <FaultResponse>
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+            <Header name="Allow">GET, POST</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "METHOD_NOT_ALLOWED",
+                "message": "Use GET or POST for this resource.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>405</StatusCode>
+        <ReasonPhrase>Method Not Allowed</ReasonPhrase>
+    </Set>
+    </FaultResponse>
+</RaiseFault>

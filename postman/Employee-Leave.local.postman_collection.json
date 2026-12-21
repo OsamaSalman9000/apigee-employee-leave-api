@@ -1,0 +1,642 @@
+{
+  "info": {
+    "name": "Employee Leave | Local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8998/v1/leave-requests"
+    }
+  ],
+  "item": [
+    {
+      "name": "Read checks",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Existing ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/1",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing key",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"UNAUTHORIZED\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid key",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "invalid-key"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"UNAUTHORIZED\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/99999",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"LEAVE_REQUEST_NOT_FOUND\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown route",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/abc",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"ROUTE_NOT_FOUND\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Collection method",
+          "request": {
+            "method": "OPTIONS",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"METHOD_NOT_ALLOWED\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});",
+                  "pm.test(\"Allow\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET, POST\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Item method",
+          "request": {
+            "method": "OPTIONS",
+            "url": "{{baseUrl}}/1",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"METHOD_NOT_ALLOWED\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});",
+                  "pm.test(\"Allow\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation | use test backend only",
+      "item": [
+        {
+          "name": "Missing fields",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee ID",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"123\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Leave type",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"OTHER\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Date order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-01-01\",\n  \"reason\": \"Demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Impossible date",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-29\",\n  \"reason\": \"Demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Long reason",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client status",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Demo\",\n  \"status\": \"APPROVED\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error and correlation ID\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e.code).to.eql(\"INVALID_REQUEST\");",
+                  "  pm.expect(e.correlationId).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.headers.get(\"X-Correlation-ID\")).to.eql(e.correlationId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Writes one record",
+      "item": [
+        {
+          "name": "Create one demo record",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMP-1001\",\n  \"leaveType\": \"ANNUAL\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Generated fields\", () => { const r = pm.response.json(); pm.expect(r.status).to.eql(\"PENDING\"); pm.expect(Date.parse(r.createdAt)).to.be.a(\"number\").and.not.NaN; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

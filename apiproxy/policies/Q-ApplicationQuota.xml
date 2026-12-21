@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Quota continueOnError="false"
+       enabled="true"
+       name="Q-ApplicationQuota">
+
+    <DisplayName>Application Daily Quota</DisplayName>
+
+    <Allow count="100"/>
+
+    <Interval>1</Interval>
+
+    <TimeUnit>minute</TimeUnit>
+
+    <Distributed>true</Distributed>
+
+    <Synchronous>true</Synchronous>
+
+    <Identifier ref="verifyapikey.VAK-VerifyAPIKey.client_id"/>
+
+</Quota>

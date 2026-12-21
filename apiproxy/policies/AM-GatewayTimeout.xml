@@ -1,0 +1,18 @@
+<AssignMessage name="AM-GatewayTimeout" enabled="true" continueOnError="false">
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "GATEWAY_TIMEOUT",
+                "message": "The leave service did not respond in time.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>504</StatusCode>
+        <ReasonPhrase>Gateway Timeout</ReasonPhrase>
+    </Set>
+</AssignMessage>

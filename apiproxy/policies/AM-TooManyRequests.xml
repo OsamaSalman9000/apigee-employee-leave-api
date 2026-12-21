@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage continueOnError="false"
+               enabled="true"
+               name="AM-TooManyRequests">
+
+    <DisplayName>Too Many Requests</DisplayName>
+
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "TOO_MANY_REQUESTS",
+                "message": "Request limit exceeded. Please try again later.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+
+        <StatusCode>429</StatusCode>
+        <ReasonPhrase>Too Many Requests</ReasonPhrase>
+    </Set>
+
+</AssignMessage>

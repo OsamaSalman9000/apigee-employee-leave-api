@@ -1,0 +1,21 @@
+<RaiseFault name="RF-ItemMethod" enabled="true" continueOnError="false">
+    <FaultResponse>
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+            <Header name="Allow">GET</Header>
+        </Headers>
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "METHOD_NOT_ALLOWED",
+                "message": "Use GET for this resource.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+        <StatusCode>405</StatusCode>
+        <ReasonPhrase>Method Not Allowed</ReasonPhrase>
+    </Set>
+    </FaultResponse>
+</RaiseFault>

@@ -1,0 +1,3 @@
+<Javascript name="JS-ValidateLeave" enabled="true" continueOnError="false" timeLimit="500">
+    <ResourceURL>jsc://validate-leave.js</ResourceURL>
+</Javascript>

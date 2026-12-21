@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage continueOnError="false"
+               enabled="true"
+               name="AM-Unauthorized">
+
+    <DisplayName>Unauthorized Response</DisplayName>
+
+    <Set>
+        <Headers>
+            <Header name="X-Correlation-ID">{messageid}</Header>
+        </Headers>
+
+        <Payload contentType="application/json">
+        {
+            "error": {
+                "code": "UNAUTHORIZED",
+                "message": "A valid API key is required.",
+                "correlationId": "{messageid}"
+            }
+        }
+        </Payload>
+
+        <StatusCode>401</StatusCode>
+        <ReasonPhrase>Unauthorized</ReasonPhrase>
+    </Set>
+
+</AssignMessage>

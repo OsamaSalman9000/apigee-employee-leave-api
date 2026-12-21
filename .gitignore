@@ -1,0 +1,31 @@
+# Generated deployment bundles and backups
+dist/
+*.zip
+
+# Temporary installation files
+leave-update/
+
+# Generated emulator proxy copies
+emulator/src/main/apigee/apiproxies/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local credentials
+.env
+.env.*
+*.postman_environment.json
+postman/environments/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
