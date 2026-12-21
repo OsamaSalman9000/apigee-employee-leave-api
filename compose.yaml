@@ -1,0 +1,22 @@
+services:
+  gateway:
+    image: gcr.io/apigee-release/hybrid/apigee-emulator:2.0.4
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:18998:8998"
+  leavebackend:
+    image: python:3.12-alpine
+    command: ["python", "-Bu", "/demo/backend.py"]
+    volumes:
+      - ./demo:/demo:ro
+  check:
+    image: python:3.12-alpine
+    depends_on: [gateway, leavebackend]
+    working_dir: /work
+    command: ["python", "-Bu", "check.py"]
+    volumes:
+      - ./demo/check.py:/work/check.py:ro
+      - ./deploy.py:/work/deploy.py:ro
+      - ./apiproxy:/work/apiproxy:ro
+      - ./emulator/src/main/apigee/environments/test:/work/environment:ro
+      - ./emulator/src/main/apigee/tests/leave-test:/work/fixtures:ro

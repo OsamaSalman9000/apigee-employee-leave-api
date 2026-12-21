@@ -4,11 +4,31 @@ An Apigee proxy for listing and submitting employee leave requests. It exposes a
 
 [OpenAPI 3.0.3](openapi/openapi.yaml) · [Postman collection](postman/Employee-Leave.local.postman_collection.json) · [Architecture](docs/architecture.svg)
 
+## Quick start with Docker Compose
+
+From the repository root, run one command with Docker Compose v2 and Linux containers. The Apigee image targets linux/amd64. The first run downloads the emulator and Python images. No host Python installation, Postman setup, MockAPI account or Google Cloud billing is required for this path.
+
+```sh
+docker compose run --rm check
+```
+
+The command starts a dedicated Apigee Emulator and an in-memory backend. It builds a temporary proxy bundle, deploys it, provisions the demo application and uses its generated key internally. The source target stays unchanged. The command exits with a nonzero status if a check fails.
+
+**Expected result** — `9/9 checks passed`. The checks exercise list, lookup, missing and invalid keys, invalid input, missing ID, creation, and upstream 500 and 504 responses. The last two use reserved test IDs 900500 and 900504. A synthetic 504 checks error mapping only, not a real network timeout.
+
+The demo gateway binds to `127.0.0.1:18998`. The backend and management API have no published ports. To try a request without credentials, run `curl -i http://127.0.0.1:18998/v1/leave-requests` and expect HTTP 401. Each full run creates one synthetic record. To stop the demo and discard its data, run:
+
+```sh
+docker compose down
+```
+
+For startup failures see `docker compose logs gateway leavebackend`. Port 18998 must be free. The diagram and manual instructions below describe the alternative external backend setup.
+
 ![Request processing and fault handling in the local Apigee gateway](docs/architecture.svg)
 
 ## API surface
 
-All operations require the calling application's consumer key in the `x-api-key` header. The local runtime listens on `http://localhost:8998`.
+All operations require the calling application's consumer key in the `x-api-key` header. The manual setup listens on `http://localhost:8998`.
 
 | Method | Path | Successful response |
 | --- | --- | --- |
@@ -32,7 +52,7 @@ Send the following body with `Content-Type: application/json`.
 
 The JavaScript policy checks the employee ID pattern (`EMP-` and four digits), the leave type (`ANNUAL`, `SICK` or `UNPAID`), calendar dates and date order. Same-day requests are valid. Only `reason` is optional, with a limit of 250 characters. The proxy rejects extra fields, sets `status` to `PENDING` and adds a UTC `createdAt` timestamp. The backend assigns the record ID.
 
-## Run locally
+## Alternative setup with MockAPI and Postman
 
 These commands use Windows Command Prompt from the repository root. Install Python 3.10+ and Docker Desktop with Linux containers. The deployment script uses the Python standard library. Postman is optional for manual requests.
 
